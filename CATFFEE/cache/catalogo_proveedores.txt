@@ -1,3 +1,5 @@
 cafe latam;caffe
 leche;Leche entera
 Arinas gusman;arina
+cafe latam;cafe instantaneo
+leche;leche

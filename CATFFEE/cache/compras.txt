@@ -1,1 +1,3 @@
 2026-11-18 20:36;cafe latam;admin;2500000;caffe x500 @5000
+2026-11-19 05:24;cafe latam;marvin;100000;caffe x40 @2500
+2026-11-25 21:49;leche;marvin;300000;leche x150 @2000
