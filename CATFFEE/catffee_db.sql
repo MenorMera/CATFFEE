@@ -1,10 +1,21 @@
 -- =====================================================================
 -- CATFFEE · Script de creación de la base de datos (MySQL 8+)
--- Ejecutar completo como usuario root.
+--
+-- CÓMO USARLO (primera vez):
+--   1. Abrir MySQL Workbench y conectarse como root.
+--   2. File > Open SQL Script... > escoger este archivo.
+--   3. Ejecutar TODO con el rayo (Execute).
+--
+-- Si vuelves a ejecutarlo, MySQL dirá que las tablas ya existen y se detendrá
+-- SIN borrar tus datos. Para empezar de cero (BORRA TODO) quita los "--" de
+-- la línea DROP DATABASE de abajo.
+--
+-- Usuario de la aplicación: catffee_app   Clave: Admin1234
+-- (debe ser la MISMA que PASSWORD en catffee/util/ConexionBD.java)
 -- =====================================================================
 
-DROP DATABASE IF EXISTS catffee_db;
-CREATE DATABASE catffee_db
+-- DROP DATABASE IF EXISTS catffee_db;
+CREATE DATABASE IF NOT EXISTS catffee_db
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 USE catffee_db;
@@ -56,6 +67,9 @@ CREATE TABLE insumo (
     stock_actual DECIMAL(10,2) NOT NULL DEFAULT 0,
     stock_minimo DECIMAL(10,2) NOT NULL DEFAULT 0,
     precio_costo DECIMAL(10,2) NOT NULL,
+    unidad_compra VARCHAR(20)   NOT NULL DEFAULT 'unidad',   -- en qué se compra: kg, L, unidad
+    unidad_receta VARCHAR(20)   NOT NULL DEFAULT 'unidad',   -- en qué se usa en la receta: g, ml, unidad
+    factor        DECIMAL(10,4) NOT NULL DEFAULT 1,          -- cuántas unidades de receta caben en una de compra (1 kg = 1000 g)
     CONSTRAINT uq_insumo_descripcion UNIQUE (descripcion),
     CONSTRAINT ck_insumo_stock_actual CHECK (stock_actual >= 0),
     CONSTRAINT ck_insumo_stock_minimo CHECK (stock_minimo >= 0),
@@ -211,10 +225,10 @@ WHERE p.nombre = 'Capuchino' AND i.descripcion = 'caffe';
 
 -- ---------------------------------------------------------------------
 -- SEGURIDAD: usuario de la aplicación con permisos mínimos
--- NO usar root en la aplicación. Cambia la contraseña por una propia.
+-- NO usar root en la aplicación. Si cambias la clave aquí, cámbiala también en ConexionBD.java.
 -- ---------------------------------------------------------------------
 DROP USER IF EXISTS 'catffee_app'@'localhost';
-CREATE USER 'catffee_app'@'localhost' IDENTIFIED BY 'CambiaEstaClave#2026';
+CREATE USER 'catffee_app'@'localhost' IDENTIFIED BY 'Admin1234';
 GRANT SELECT, INSERT, UPDATE, DELETE ON catffee_db.* TO 'catffee_app'@'localhost';
 -- Nada de DROP, ALTER, CREATE ni GRANT para la aplicación.
 FLUSH PRIVILEGES;
